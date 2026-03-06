@@ -2,72 +2,106 @@
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
-    <title>Oefening: Structuurwoorden & Verbanden</title>
+    <title>Duo-Training: Structuurwoorden & Verbanden</title>
     <style>
-        :root { --politie-blauw: #0056b3; --succes: #28a745; --fout: #dc3545; }
-        body { font-family: sans-serif; background: #f0f2f5; padding: 20px; display: flex; justify-content: center; }
-        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        :root { --politie-blauw: #0056b3; --succes: #28a745; --fout: #dc3545; --accent: #e7f3ff; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        
+        /* Informatie & Instructie */
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 15px; }
+        .info-item { background: #f8f9fa; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85em; }
+        .info-item strong { color: var(--politie-blauw); display: block; margin-bottom: 5px; border-bottom: 1px solid #eee; }
+        .instruction-box { background: var(--accent); border-left: 6px solid var(--politie-blauw); padding: 15px; margin-bottom: 20px; }
+
+        /* Game Elements */
         .hidden { display: none; }
-        select, input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        select, input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
         button { width: 100%; padding: 12px; background: var(--politie-blauw); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .status-box { background: #333; color: white; padding: 15px; border-radius: 6px; text-align: center; margin-bottom: 20px; font-weight: bold; }
         .feedback-btns { display: flex; gap: 10px; margin-top: 10px; }
         .btn-ok { background: var(--succes); }
         .btn-nok { background: var(--fout); }
-        .status-box { background: #eee; padding: 10px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; text-align: center; }
-        .word-list { font-size: 0.85em; color: #555; background: #f9f9f9; padding: 10px; border: 1px solid #ddd; }
+        
+        /* Admin */
+        .reset-section { text-align: center; margin-top: 40px; border-top: 1px solid #ccc; padding-top: 20px; }
+        .btn-reset { background: var(--fout); width: auto; font-size: 0.8em; opacity: 0.7; }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h1>Structuurwoorden Koppeling</h1>
-    
-    <div id="login-section">
+<div class="container">
+    <div class="card">
+        <h1>Structuurwoorden & Verbanden</h1>
+        
+        <div class="instruction-box">
+            <h3>📖 Hoe werkt deze oefening?</h3>
+            <ol>
+                <li>Log in met je naam en klas. De computer koppelt je aan een klasgenoot.</li>
+                <li><strong>De Zender:</strong> Kiest een structuurwoord uit het informatieblok hieronder.</li>
+                <li><strong>De Ontvanger:</strong> Ziet het woord en typt een correcte voorbeeldzin.</li>
+                <li><strong>Check:</strong> De zender beoordeelt de zin met ✅ of ❌. Daarna wisselen de rollen automatisch!</li>
+            </ol>
+        </div>
+
+        <details>
+            <summary style="cursor:pointer; font-weight:bold; color:var(--politie-blauw);">💡 Klik hier voor het overzicht van Verbanden & Structuurwoorden</summary>
+            <div class="info-grid">
+                <div class="info-item"><strong>Tegenstelling</strong>maar, echter, toch, hoewel, daarentegen, desondanks, in tegenstelling tot, enerzijds... anderzijds.</div>
+                <div class="info-item"><strong>Volgorde in tijd</strong>eerst, daarna, vervolgens, uiteindelijk, terwijl, zodra, toen, sinds, voordat, nadien.</div>
+                <div class="info-item"><strong>Concluderend</strong>dus, concluderend, samenvattend, kortom, al met al.</div>
+                <div class="info-item"><strong>Oorzaak-Gevolg</strong>daardoor, doordat, zodat, waardoor, ten gevolge van.</div>
+                <div class="info-item"><strong>Reden / Verklaring</strong>want, omdat, daarom, immers, namelijk, aangezien.</div>
+                <div class="info-item"><strong>Doel-Middel</strong>om te, opdat, zodat, teneinde, met de bedoeling om.</div>
+                <div class="info-item"><strong>Voorbeelden</strong>zoals, bijvoorbeeld, ter illustratie, dat wil zeggen, onder andere.</div>
+                <div class="info-item"><strong>Opsomming</strong>en, ook, bovendien, ten eerste, daarnaast, verder, ten slotte, eveneens.</div>
+            </div>
+        </details>
+    </div>
+
+    <div id="login-section" class="card">
         <input type="text" id="username" placeholder="Je voornaam">
         <select id="userclass">
             <option value="">-- Kies je klas --</option>
-            <option value="delta">Delta</option><option value="echo">Echo</option>
-            <option value="foxtrot">Foxtrot</option><option value="golf">Golf</option>
-            <option value="lima">Lima</option><option value="mike">Mike</option>
+            <option value="delta">Delta</option><option value="echo">Echo</option><option value="foxtrot">Foxtrot</option>
+            <option value="golf">Golf</option><option value="lima">Lima</option><option value="mike">Mike</option>
         </select>
-        <button onclick="startMatching()">Zoek Partner</button>
+        <button onclick="startMatching()">Start Koppeling</button>
     </div>
 
-    <div id="waiting-section" class="hidden">
-        <div class="status-box">Wachten op een klasgenoot...</div>
-        <p>Zodra er iemand uit jouw klas inlogt, begint de oefening automatisch.</p>
+    <div id="waiting-section" class="card hidden">
+        <div class="status-box">Wachten op partner uit klas <span id="display-class"></span>...</div>
     </div>
 
-    <div id="game-section" class="hidden">
+    <div id="game-section" class="card hidden">
         <div id="role-indicator" class="status-box"></div>
         
         <div id="sender-ui" class="hidden">
-            <p>Kies een structuurwoord uit de lijst (bijv. <em>echter, dus, aangezien, kortom</em>):</p>
-            <input type="text" id="chosen-word" placeholder="Typ structuurwoord...">
-            <button onclick="sendWord()">Verstuur naar partner</button>
-            <div id="waiting-for-sentence" class="hidden">Wachten op zin van partner...</div>
+            <p><strong>Stap 1:</strong> Kies een structuurwoord:</p>
+            <input type="text" id="chosen-word" placeholder="Typ woord...">
+            <button onclick="sendWord()">Verstuur</button>
         </div>
 
         <div id="receiver-ui" class="hidden">
-            <p>Je partner koos dit woord:</p>
-            <div id="display-word" style="font-size: 1.5em; color: var(--politie-blauw); font-weight: bold; text-align: center; margin: 10px 0;"></div>
-            <textarea id="made-sentence" rows="3" placeholder="Typ hier een correcte voorbeeldzin..."></textarea>
+            <p>Maak een zin met het woord:</p>
+            <div id="display-word" style="font-size: 2em; text-align: center; margin: 20px; font-weight: bold; color: var(--politie-blauw);"></div>
+            <textarea id="made-sentence" rows="3" placeholder="Typ je zin..."></textarea>
             <button onclick="sendSentence()">Verstuur zin</button>
         </div>
 
         <div id="feedback-ui" class="hidden">
             <p>Beoordeel de zin van je partner:</p>
-            <blockquote id="display-sentence" style="font-style: italic; border-left: 4px solid #ccc; padding-left: 10px;"></blockquote>
+            <div id="display-sentence" style="background: #f4f4f4; padding: 15px; border-radius: 6px; margin-bottom: 10px; font-style: italic;"></div>
             <div class="feedback-btns">
-                <button class="btn-ok" onclick="submitFeedback('✅')">Goedkeuren (✅)</button>
-                <button class="btn-nok" onclick="submitFeedback('❌')">Afkeuren (❌)</button>
+                <button class="btn-ok" onclick="submitFeedback('✅')">Goed (✅)</button>
+                <button class="btn-nok" onclick="submitFeedback('❌')">Fout (❌)</button>
             </div>
         </div>
+    </div>
 
-        <hr>
-        <div class="word-list">
-            <strong>Categorieën:</strong> Tegenstelling, Tijd, Concluderen, Doel-middel, Oorzaak-gevolg, Voorbeeld, Opsomming.
-        </div>
+    <div class="reset-section">
+        <button class="btn-reset" onclick="resetAllData()">RESET DATABASE (Docent)</button>
     </div>
 </div>
 
@@ -87,39 +121,28 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-
     let myName, myClass, myRoomId, myRole;
 
     window.startMatching = function() {
         myName = document.getElementById('username').value.trim();
         myClass = document.getElementById('userclass').value;
-
         if(!myName || !myClass) return alert("Vul alles in");
 
         document.getElementById('login-section').classList.add('hidden');
         document.getElementById('waiting-section').classList.remove('hidden');
+        document.getElementById('display-class').innerText = myClass.toUpperCase();
 
         const lobbyRef = ref(db, `lobbies/${myClass}`);
-        
-        // Zoek een open lobby in de klas
         onValue(lobbyRef, (snapshot) => {
             const data = snapshot.val();
             if(!myRoomId) {
                 if(!data) {
-                    // Geen lobby? Maak er een aan
                     const newRoom = push(lobbyRef);
-                    myRoomId = newRoom.key;
-                    myRole = 'sender';
-                    set(ref(db, `rooms/${myRoomId}`), {
-                        players: { [myName]: 'sender' },
-                        status: 'waiting',
-                        class: myClass
-                    });
+                    myRoomId = newRoom.key; myRole = 'sender';
+                    set(ref(db, `rooms/${myRoomId}`), { players: { [myName]: 'sender' }, status: 'waiting' });
                 } else {
-                    // Er is een lobby, sluit aan
                     const roomId = Object.keys(data)[0];
-                    myRoomId = roomId;
-                    myRole = 'receiver';
+                    myRoomId = roomId; myRole = 'receiver';
                     set(ref(db, `rooms/${roomId}/players/${myName}`), 'receiver');
                     set(ref(db, `rooms/${roomId}/status`), 'active');
                     remove(ref(db, `lobbies/${myClass}/${roomId}`));
@@ -132,8 +155,7 @@
     function listenToRoom() {
         onValue(ref(db, `rooms/${myRoomId}`), (snapshot) => {
             const room = snapshot.val();
-            if(!room) return;
-
+            if(!room) { location.reload(); return; }
             if(room.status === 'active') {
                 document.getElementById('waiting-section').classList.add('hidden');
                 document.getElementById('game-section').classList.remove('hidden');
@@ -143,66 +165,61 @@
     }
 
     function updateUI(room) {
+        const sUI = document.getElementById('sender-ui');
+        const rUI = document.getElementById('receiver-ui');
+        const fUI = document.getElementById('feedback-ui');
         const roleInd = document.getElementById('role-indicator');
-        const senderUI = document.getElementById('sender-ui');
-        const receiverUI = document.getElementById('receiver-ui');
-        const feedbackUI = document.getElementById('feedback-ui');
-
-        // Reset alle secties
-        senderUI.classList.add('hidden');
-        receiverUI.classList.add('hidden');
-        feedbackUI.classList.add('hidden');
+        sUI.classList.add('hidden'); rUI.classList.add('hidden'); fUI.classList.add('hidden');
 
         if(myRole === 'sender') {
-            roleInd.innerText = "Jij bent de Zender: Kies een woord.";
-            if(!room.word) {
-                senderUI.classList.remove('hidden');
-            } else if(room.sentence && !room.feedback) {
-                feedbackUI.classList.remove('hidden');
+            roleInd.innerText = "Jij bent de ZENDER";
+            if(!room.word) sUI.classList.remove('hidden');
+            else if(room.sentence && !room.feedback) {
+                fUI.classList.remove('hidden');
                 document.getElementById('display-sentence').innerText = room.sentence;
-            } else {
-                roleInd.innerText = "Wachten op zin van partner...";
-            }
+            } else roleInd.innerText = "Wachten op partner...";
         } else {
-            roleInd.innerText = "Jij bent de Ontvanger: Maak een zin.";
+            roleInd.innerText = "Jij bent de ONTVANGER";
             if(room.word && !room.sentence) {
-                receiverUI.classList.remove('hidden');
+                rUI.classList.remove('hidden');
                 document.getElementById('display-word').innerText = room.word;
             } else if(room.feedback) {
-                alert("Jouw zin werd beoordeeld met: " + room.feedback);
+                alert("Resultaat: " + room.feedback);
                 switchRoles();
-            } else {
-                roleInd.innerText = "Wachten op woord van partner...";
-            }
+            } else roleInd.innerText = "Wachten op partner...";
         }
     }
 
-    window.sendWord = function() {
-        const word = document.getElementById('chosen-word').value;
-        set(ref(db, `rooms/${myRoomId}/word`), word);
+    window.sendWord = () => {
+        const w = document.getElementById('chosen-word').value;
+        if(w) set(ref(db, `rooms/${myRoomId}/word`), w);
     };
 
-    window.sendSentence = function() {
-        const sentence = document.getElementById('made-sentence').value;
-        set(ref(db, `rooms/${myRoomId}/sentence`), sentence);
+    window.sendSentence = () => {
+        const s = document.getElementById('made-sentence').value;
+        if(s) set(ref(db, `rooms/${myRoomId}/sentence`), s);
     };
 
-    window.submitFeedback = function(symbol) {
-        set(ref(db, `rooms/${myRoomId}/feedback`), symbol).then(() => {
-            alert("Feedback verzonden! Rollen worden omgedraaid.");
-            switchRoles();
-        });
+    window.submitFeedback = (sym) => {
+        set(ref(db, `rooms/${myRoomId}/feedback`), sym).then(() => switchRoles());
     };
 
     function switchRoles() {
         myRole = (myRole === 'sender') ? 'receiver' : 'sender';
-        // Reset de room data voor de volgende ronde
         set(ref(db, `rooms/${myRoomId}/word`), null);
         set(ref(db, `rooms/${myRoomId}/sentence`), null);
         set(ref(db, `rooms/${myRoomId}/feedback`), null);
         document.getElementById('chosen-word').value = "";
         document.getElementById('made-sentence').value = "";
     }
+
+    window.resetAllData = () => {
+        if(confirm("Alles wissen?")) {
+            set(ref(db, 'lobbies'), null);
+            set(ref(db, 'rooms'), null);
+            location.reload();
+        }
+    };
 </script>
 </body>
 </html>
