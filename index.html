@@ -4,76 +4,20 @@
     <meta charset="UTF-8">
     <title>Vakvaardigheid: Structuurwoorden & Verbanden</title>
     <style>
-        /* Politieonderwijs Kleurenpalet */
-        :root { 
-            --korps-blauw: #002C52; 
-            --accent-blauw: #004682;
-            --achtergrond: #F4F7F9;
-            --tekst: #1A1A1A;
-            --grijs-rand: #D1D5DB;
-            --wit: #FFFFFF;
-            --succes: #2E7D32;
-            --fout: #C62828;
-        }
-
-        body { 
-            font-family: Arial, Helvetica, sans-serif; 
-            background: var(--achtergrond); 
-            color: var(--tekst);
-            line-height: 1.5;
-            margin: 0;
-            padding: 40px 20px;
-        }
-
+        :root { --korps-blauw: #002C52; --accent-blauw: #004682; --achtergrond: #F4F7F9; --tekst: #1A1A1A; --grijs-rand: #D1D5DB; --wit: #FFFFFF; --succes: #2E7D32; --fout: #C62828; }
+        body { font-family: Arial, sans-serif; background: var(--achtergrond); color: var(--tekst); margin: 0; padding: 20px; }
         .container { max-width: 850px; margin: 0 auto; }
-
-        h1 { color: var(--korps-blauw); border-bottom: 2px solid var(--korps-blauw); padding-bottom: 10px; font-size: 24px; margin-bottom: 30px; }
-        h3 { color: var(--korps-blauw); font-size: 18px; margin-top: 0; }
-
-        .sectie-card { 
-            background: var(--wit); 
-            padding: 25px; 
-            border: 1px solid var(--grijs-rand);
-            border-radius: 2px; 
-            margin-bottom: 20px; 
-        }
-
-        /* Instructies & Informatie */
-        .instructie-blok { background: #E1E8ED; border-left: 4px solid var(--korps-blauw); padding: 20px; }
-        
-        .info-tabel { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-        .info-tabel td { border: 1px solid var(--grijs-rand); padding: 8px 12px; vertical-align: top; }
-        .info-tabel tr:nth-child(even) { background: #F9FAFB; }
-        .label { font-weight: bold; color: var(--korps-blauw); width: 180px; }
-
-        /* Interface Elementen */
+        .sectie-card { background: var(--wit); padding: 25px; border: 1px solid var(--grijs-rand); border-radius: 2px; margin-bottom: 20px; }
+        h1 { color: var(--korps-blauw); border-bottom: 2px solid var(--korps-blauw); padding-bottom: 10px; font-size: 22px; }
+        .instructie-blok { background: #E1E8ED; border-left: 4px solid var(--korps-blauw); padding: 15px; margin-bottom: 20px; font-size: 14px; }
         .hidden { display: none; }
-        select, input, textarea { 
-            width: 100%; padding: 10px; margin: 10px 0; 
-            border: 1px solid var(--grijs-rand); border-radius: 2px; 
-            font-size: 16px; box-sizing: border-box; 
-        }
-        
-        button { 
-            background: var(--korps-blauw); color: var(--wit); 
-            padding: 12px 20px; border: none; border-radius: 2px; 
-            cursor: pointer; font-weight: bold; font-size: 14px; text-transform: uppercase;
-        }
-        button:hover { background: var(--accent-blauw); }
-
-        .status-melding { 
-            background: var(--korps-blauw); color: var(--wit); 
-            padding: 12px; text-align: center; margin-bottom: 20px; 
-            font-size: 14px; letter-spacing: 1px;
-        }
-
-        .feedback-groep { display: flex; gap: 15px; margin-top: 15px; }
-        .btn-correct { background: var(--succes); flex: 1; }
-        .btn-incorrect { background: var(--fout); flex: 1; }
-
-        /* Admin Reset */
-        .admin-zone { margin-top: 60px; text-align: center; border-top: 1px solid var(--grijs-rand); padding-top: 20px; }
-        .btn-reset { background: #607D8B; font-size: 12px; width: auto; opacity: 0.8; }
+        select, input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid var(--grijs-rand); font-size: 16px; box-sizing: border-box; }
+        button { background: var(--korps-blauw); color: var(--wit); padding: 12px; border: none; cursor: pointer; font-weight: bold; text-transform: uppercase; width: 100%; }
+        .status-melding { background: var(--korps-blauw); color: var(--wit); padding: 10px; text-align: center; margin-bottom: 20px; font-size: 13px; }
+        .info-tabel { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+        .info-tabel td { border: 1px solid var(--grijs-rand); padding: 6px; }
+        .label { font-weight: bold; background: #f0f0f0; width: 150px; }
+        .zin-review { background: #f9f9f9; border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -81,20 +25,15 @@
 <div class="container">
     <div class="sectie-card">
         <h1>Onderwijsmodule: Tekstverbanden en Structuurwoorden</h1>
-        
         <div class="instructie-blok">
             <h3>Instructie</h3>
             <p>1. Log in met uw naam en klas.<br>
                2. De <strong>Zender</strong> kiest een structuurwoord uit de onderstaande tabel.<br>
-               3. De <strong>Ontvanger</strong> formuleert een zin waarin het tekstverband door dit woord duidelijk naar voren komt.<br>
-               4. De Zender beoordeelt de formulering. Hierna wisselen de rollen.</p>
-            
-            <p style="font-size: 0.9em; margin-top: 15px;"><em>Voorbeeld:</em><br>
-            <strong>Woord:</strong> Hoewel (Tegenstelling)<br>
-            <strong>Zin:</strong> Hoewel de verdachte aanvankelijk meewerkte, verzette hij zich tijdens de aanhouding.</p>
+               3. De <strong>Ontvanger(s)</strong> formuleren een zin waarin het tekstverband door dit woord duidelijk naar voren komt.<br>
+               4. De Zender beoordeelt de formulering. Hierna wisselen de rollen automatisch.</p>
+            <p><em>Voorbeeld:</em> <strong>Hoewel</strong> het hard regende, ging de surveillance te voet gewoon door.</p>
         </div>
-
-        <details style="margin-top: 20px;">
+        <details>
             <summary style="cursor:pointer; color: var(--accent-blauw); font-weight: bold;">Toon Referentiekader Verbanden</summary>
             <table class="info-tabel">
                 <tr><td class="label">Tegenstelling</td><td>maar, echter, toch, hoewel, daarentegen, desondanks</td></tr>
@@ -120,43 +59,40 @@
     </div>
 
     <div id="waiting-section" class="sectie-card hidden">
-        <div class="status-melding">WACHTEN OP KOPPELING IN KLAS <span id="display-class"></span>...</div>
+        <div class="status-melding">ZOEKEN NAAR PARTNER(S) IN KLAS <span id="display-class"></span>...</div>
     </div>
 
     <div id="game-section" class="sectie-card hidden">
         <div id="role-indicator" class="status-melding" style="background: #E1E8ED; color: var(--korps-blauw);"></div>
+        <div id="players-list" style="font-size: 11px; color: #777; margin-bottom: 10px; text-align: right;"></div>
         
         <div id="sender-ui" class="hidden">
-            <p>Voer een structuurwoord in voor uw partner:</p>
-            <input type="text" id="chosen-word" placeholder="Voer woord in...">
+            <p>Voer een structuurwoord in:</p>
+            <input type="text" id="chosen-word" placeholder="Typ woord...">
             <button onclick="sendWord()">Versturen</button>
         </div>
 
         <div id="receiver-ui" class="hidden">
             <p>Formuleer een zin met het woord:</p>
             <div id="display-word" style="font-size: 24px; text-align: center; margin: 20px; font-weight: bold; color: var(--korps-blauw); border: 1px solid var(--grijs-rand); padding: 15px;"></div>
-            <textarea id="made-sentence" rows="3" placeholder="Typ hier de zin..."></textarea>
+            <textarea id="made-sentence" rows="3" placeholder="Typ de zin..."></textarea>
             <button onclick="sendSentence()">Zin indienen</button>
         </div>
 
         <div id="feedback-ui" class="hidden">
-            <p>Beoordeling van de ingediende zin:</p>
-            <div id="display-sentence" style="background: #F9FAFB; padding: 20px; border: 1px solid var(--grijs-rand); margin-bottom: 10px; font-style: italic;"></div>
-            <div class="feedback-groep">
-                <button class="btn-correct" onclick="submitFeedback('CORRECT')">Correct</button>
-                <button class="btn-incorrect" onclick="submitFeedback('INCORRECT')">Onjuist</button>
-            </div>
+            <p>Beoordeel de inzendingen:</p>
+            <div id="sentences-to-review"></div>
         </div>
     </div>
 
-    <div class="admin-zone">
-        <button class="btn-reset" onclick="resetAllData()">Systeem Reset (Docent)</button>
+    <div style="text-align: center; margin-top: 50px;">
+        <button onclick="resetAllData()" style="background: #607D8B; width: auto; font-size: 11px; padding: 5px 15px; opacity: 0.6;">Systeem Reset</button>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyB12mTMBnuxdC4W4htyFO_C7Dnh3maVKew",
@@ -170,9 +106,9 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    let myName, myClass, myRoomId, myRole;
+    let myName, myClass, myRoomId;
 
-    window.startMatching = function() {
+    window.startMatching = async function() {
         myName = document.getElementById('username').value.trim();
         myClass = document.getElementById('userclass').value;
         if(!myName || !myClass) return;
@@ -181,94 +117,116 @@
         document.getElementById('waiting-section').classList.remove('hidden');
         document.getElementById('display-class').innerText = myClass.toUpperCase();
 
-        const lobbyRef = ref(db, `lobbies/${myClass}`);
-        onValue(lobbyRef, (snapshot) => {
-            const data = snapshot.val();
-            if(!myRoomId) {
-                if(!data) {
-                    const newRoom = push(lobbyRef);
-                    myRoomId = newRoom.key; myRole = 'sender';
-                    set(ref(db, `rooms/${myRoomId}`), { players: { [myName]: 'sender' }, status: 'waiting' });
-                } else {
-                    const roomId = Object.keys(data)[0];
-                    myRoomId = roomId; myRole = 'receiver';
-                    set(ref(db, `rooms/${roomId}/players/${myName}`), 'receiver');
-                    set(ref(db, `rooms/${roomId}/status`), 'active');
-                    remove(ref(db, `lobbies/${myClass}/${roomId}`));
+        const roomsRef = ref(db, `rooms`);
+        const snapshot = await get(roomsRef);
+        const rooms = snapshot.val();
+        let foundRoom = null;
+
+        if(rooms) {
+            for (let id in rooms) {
+                let pCount = Object.keys(rooms[id].players || {}).length;
+                if(rooms[id].class === myClass && (rooms[id].status === 'waiting' || (rooms[id].status === 'active' && pCount === 2))) {
+                    foundRoom = id;
+                    break;
                 }
-                listenToRoom();
             }
-        }, { onlyOnce: true });
+        }
+
+        if(foundRoom) {
+            myRoomId = foundRoom;
+            await update(ref(db, `rooms/${myRoomId}/players`), { [myName]: true });
+            await update(ref(db, `rooms/${myRoomId}`), { status: 'active' });
+        } else {
+            const newRoomRef = push(ref(db, `rooms`));
+            myRoomId = newRoomRef.key;
+            await set(ref(db, `rooms/${myRoomId}`), {
+                players: { [myName]: true },
+                status: 'waiting',
+                class: myClass,
+                turn: myName
+            });
+        }
+        listenToRoom();
     };
 
     function listenToRoom() {
         onValue(ref(db, `rooms/${myRoomId}`), (snapshot) => {
             const room = snapshot.val();
             if(!room) { location.reload(); return; }
+            
             if(room.status === 'active') {
                 document.getElementById('waiting-section').classList.add('hidden');
                 document.getElementById('game-section').classList.remove('hidden');
-                updateUI(room);
+                const players = Object.keys(room.players);
+                document.getElementById('players-list').innerText = "Groep: " + players.join(", ");
+                updateUI(room, players);
             }
         });
     }
 
-    function updateUI(room) {
+    function updateUI(room, players) {
         const sUI = document.getElementById('sender-ui');
         const rUI = document.getElementById('receiver-ui');
         const fUI = document.getElementById('feedback-ui');
         const roleInd = document.getElementById('role-indicator');
         sUI.classList.add('hidden'); rUI.classList.add('hidden'); fUI.classList.add('hidden');
 
-        if(myRole === 'sender') {
-            roleInd.innerText = "ROL: ZENDER (WOORD KIEZEN / BEOORDELEN)";
+        if(room.turn === myName) {
+            roleInd.innerText = "U BENT DE ZENDER";
             if(!room.word) sUI.classList.remove('hidden');
-            else if(room.sentence && !room.feedback) {
+            else if(room.sentences) {
                 fUI.classList.remove('hidden');
-                document.getElementById('display-sentence').innerText = room.sentence;
-            } else roleInd.innerText = "WACHTEN OP INVOER PARTNER...";
+                renderReview(room);
+            } else roleInd.innerText = "WACHTEN OP INVOER PARTNER(S)...";
         } else {
-            roleInd.innerText = "ROL: ONTVANGER (ZIN FORMULEREN)";
-            if(room.word && !room.sentence) {
+            roleInd.innerText = "U BENT ONTVANGER";
+            if(room.word && (!room.sentences || !room.sentences[myName])) {
                 rUI.classList.remove('hidden');
                 document.getElementById('display-word').innerText = room.word;
-            } else if(room.feedback) {
-                alert("Systeemmelding: De vorige zin is beoordeeld als " + room.feedback);
-                switchRoles();
-            } else roleInd.innerText = "WACHTEN OP INVOER PARTNER...";
+            } else {
+                roleInd.innerText = room.lastResult ? "RESULTAAT: " + room.lastResult : "WACHTEN OP PARTNER...";
+            }
+        }
+    }
+
+    function renderReview(room) {
+        const div = document.getElementById('sentences-to-review');
+        div.innerHTML = "";
+        for(let user in room.sentences) {
+            const row = document.createElement('div');
+            row.className = "zin-review";
+            row.innerHTML = `<p><strong>${user}:</strong> ${room.sentences[user]}</p>
+                             <button onclick="finishRound('CORRECT')">CORRECT</button>
+                             <button onclick="finishRound('ONJUIST')" style="background:var(--fout); margin-top:5px;">ONJUIST</button>`;
+            div.appendChild(row);
         }
     }
 
     window.sendWord = () => {
         const w = document.getElementById('chosen-word').value.trim();
-        if(w) set(ref(db, `rooms/${myRoomId}/word`), w);
+        if(w) update(ref(db, `rooms/${myRoomId}`), { word: w, sentences: null, lastResult: null });
     };
 
     window.sendSentence = () => {
         const s = document.getElementById('made-sentence').value.trim();
-        if(s) set(ref(db, `rooms/${myRoomId}/sentence`), s);
+        if(s) update(ref(db, `rooms/${myRoomId}/sentences`), { [myName]: s });
     };
 
-    window.submitFeedback = (res) => {
-        set(ref(db, `rooms/${myRoomId}/feedback`), res).then(() => switchRoles());
-    };
-
-    function switchRoles() {
-        myRole = (myRole === 'sender') ? 'receiver' : 'sender';
-        set(ref(db, `rooms/${myRoomId}/word`), null);
-        set(ref(db, `rooms/${myRoomId}/sentence`), null);
-        set(ref(db, `rooms/${myRoomId}/feedback`), null);
+    window.finishRound = async (res) => {
+        const roomRef = ref(db, `rooms/${myRoomId}`);
+        const snap = await get(roomRef);
+        const room = snap.val();
+        const players = Object.keys(room.players);
+        let nextIndex = (players.indexOf(room.turn) + 1) % players.length;
+        
+        await update(roomRef, {
+            word: null, sentences: null, lastResult: res, turn: players[nextIndex]
+        });
         document.getElementById('chosen-word').value = "";
         document.getElementById('made-sentence').value = "";
-    }
-
-    window.resetAllData = () => {
-        if(confirm("Bevestigen: Database volledig legen?")) {
-            set(ref(db, 'lobbies'), null);
-            set(ref(db, 'rooms'), null);
-            location.reload();
-        }
     };
+
+    window.resetAllData = () => { if(confirm("Systeem resetten?")) { set(ref(db, 'rooms'), null); location.reload(); }};
 </script>
 </body>
 </html>
