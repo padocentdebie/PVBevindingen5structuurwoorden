@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <title>Oefening: Structuurwoorden & Verbanden</title>
+    <style>
+        :root { --politie-blauw: #0056b3; --succes: #28a745; --fout: #dc3545; }
+        body { font-family: sans-serif; background: #f0f2f5; padding: 20px; display: flex; justify-content: center; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        .hidden { display: none; }
+        select, input, textarea { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: var(--politie-blauw); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .feedback-btns { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-ok { background: var(--succes); }
+        .btn-nok { background: var(--fout); }
+        .status-box { background: #eee; padding: 10px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; text-align: center; }
+        .word-list { font-size: 0.85em; color: #555; background: #f9f9f9; padding: 10px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Structuurwoorden Koppeling</h1>
+    
+    <div id="login-section">
+        <input type="text" id="username" placeholder="Je voornaam">
+        <select id="userclass">
+            <option value="">-- Kies je klas --</option>
+            <option value="delta">Delta</option><option value="echo">Echo</option>
+            <option value="foxtrot">Foxtrot</option><option value="golf">Golf</option>
+            <option value="lima">Lima</option><option value="mike">Mike</option>
+        </select>
+        <button onclick="startMatching()">Zoek Partner</button>
+    </div>
+
+    <div id="waiting-section" class="hidden">
+        <div class="status-box">Wachten op een klasgenoot...</div>
+        <p>Zodra er iemand uit jouw klas inlogt, begint de oefening automatisch.</p>
+    </div>
+
+    <div id="game-section" class="hidden">
+        <div id="role-indicator" class="status-box"></div>
+        
+        <div id="sender-ui" class="hidden">
+            <p>Kies een structuurwoord uit de lijst (bijv. <em>echter, dus, aangezien, kortom</em>):</p>
+            <input type="text" id="chosen-word" placeholder="Typ structuurwoord...">
+            <button onclick="sendWord()">Verstuur naar partner</button>
+            <div id="waiting-for-sentence" class="hidden">Wachten op zin van partner...</div>
+        </div>
+
+        <div id="receiver-ui" class="hidden">
+            <p>Je partner koos dit woord:</p>
+            <div id="display-word" style="font-size: 1.5em; color: var(--politie-blauw); font-weight: bold; text-align: center; margin: 10px 0;"></div>
+            <textarea id="made-sentence" rows="3" placeholder="Typ hier een correcte voorbeeldzin..."></textarea>
+            <button onclick="sendSentence()">Verstuur zin</button>
+        </div>
+
+        <div id="feedback-ui" class="hidden">
+            <p>Beoordeel de zin van je partner:</p>
+            <blockquote id="display-sentence" style="font-style: italic; border-left: 4px solid #ccc; padding-left: 10px;"></blockquote>
+            <div class="feedback-btns">
+                <button class="btn-ok" onclick="submitFeedback('✅')">Goedkeuren (✅)</button>
+                <button class="btn-nok" onclick="submitFeedback('❌')">Afkeuren (❌)</button>
+            </div>
+        </div>
+
+        <hr>
+        <div class="word-list">
+            <strong>Categorieën:</strong> Tegenstelling, Tijd, Concluderen, Doel-middel, Oorzaak-gevolg, Voorbeeld, Opsomming.
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB12mTMBnuxdC4W4htyFO_C7Dnh3maVKew",
+        authDomain: "decoroefening.firebaseapp.com",
+        databaseURL: "https://decoroefening-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "decoroefening",
+        storageBucket: "decoroefening.firebasestorage.app",
+        messagingSenderId: "945998495824",
+        appId: "1:945998495824:web:a76dc7519b3b262a021155"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let myName, myClass, myRoomId, myRole;
+
+    window.startMatching = function() {
+        myName = document.getElementById('username').value.trim();
+        myClass = document.getElementById('userclass').value;
+
+        if(!myName || !myClass) return alert("Vul alles in");
+
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('waiting-section').classList.remove('hidden');
+
+        const lobbyRef = ref(db, `lobbies/${myClass}`);
+        
+        // Zoek een open lobby in de klas
+        onValue(lobbyRef, (snapshot) => {
+            const data = snapshot.val();
+            if(!myRoomId) {
+                if(!data) {
+                    // Geen lobby? Maak er een aan
+                    const newRoom = push(lobbyRef);
+                    myRoomId = newRoom.key;
+                    myRole = 'sender';
+                    set(ref(db, `rooms/${myRoomId}`), {
+                        players: { [myName]: 'sender' },
+                        status: 'waiting',
+                        class: myClass
+                    });
+                } else {
+                    // Er is een lobby, sluit aan
+                    const roomId = Object.keys(data)[0];
+                    myRoomId = roomId;
+                    myRole = 'receiver';
+                    set(ref(db, `rooms/${roomId}/players/${myName}`), 'receiver');
+                    set(ref(db, `rooms/${roomId}/status`), 'active');
+                    remove(ref(db, `lobbies/${myClass}/${roomId}`));
+                }
+                listenToRoom();
+            }
+        }, { onlyOnce: true });
+    };
+
+    function listenToRoom() {
+        onValue(ref(db, `rooms/${myRoomId}`), (snapshot) => {
+            const room = snapshot.val();
+            if(!room) return;
+
+            if(room.status === 'active') {
+                document.getElementById('waiting-section').classList.add('hidden');
+                document.getElementById('game-section').classList.remove('hidden');
+                updateUI(room);
+            }
+        });
+    }
+
+    function updateUI(room) {
+        const roleInd = document.getElementById('role-indicator');
+        const senderUI = document.getElementById('sender-ui');
+        const receiverUI = document.getElementById('receiver-ui');
+        const feedbackUI = document.getElementById('feedback-ui');
+
+        // Reset alle secties
+        senderUI.classList.add('hidden');
+        receiverUI.classList.add('hidden');
+        feedbackUI.classList.add('hidden');
+
+        if(myRole === 'sender') {
+            roleInd.innerText = "Jij bent de Zender: Kies een woord.";
+            if(!room.word) {
+                senderUI.classList.remove('hidden');
+            } else if(room.sentence && !room.feedback) {
+                feedbackUI.classList.remove('hidden');
+                document.getElementById('display-sentence').innerText = room.sentence;
+            } else {
+                roleInd.innerText = "Wachten op zin van partner...";
+            }
+        } else {
+            roleInd.innerText = "Jij bent de Ontvanger: Maak een zin.";
+            if(room.word && !room.sentence) {
+                receiverUI.classList.remove('hidden');
+                document.getElementById('display-word').innerText = room.word;
+            } else if(room.feedback) {
+                alert("Jouw zin werd beoordeeld met: " + room.feedback);
+                switchRoles();
+            } else {
+                roleInd.innerText = "Wachten op woord van partner...";
+            }
+        }
+    }
+
+    window.sendWord = function() {
+        const word = document.getElementById('chosen-word').value;
+        set(ref(db, `rooms/${myRoomId}/word`), word);
+    };
+
+    window.sendSentence = function() {
+        const sentence = document.getElementById('made-sentence').value;
+        set(ref(db, `rooms/${myRoomId}/sentence`), sentence);
+    };
+
+    window.submitFeedback = function(symbol) {
+        set(ref(db, `rooms/${myRoomId}/feedback`), symbol).then(() => {
+            alert("Feedback verzonden! Rollen worden omgedraaid.");
+            switchRoles();
+        });
+    };
+
+    function switchRoles() {
+        myRole = (myRole === 'sender') ? 'receiver' : 'sender';
+        // Reset de room data voor de volgende ronde
+        set(ref(db, `rooms/${myRoomId}/word`), null);
+        set(ref(db, `rooms/${myRoomId}/sentence`), null);
+        set(ref(db, `rooms/${myRoomId}/feedback`), null);
+        document.getElementById('chosen-word').value = "";
+        document.getElementById('made-sentence').value = "";
+    }
+</script>
+</body>
+</html>
