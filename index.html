@@ -28,10 +28,9 @@
         <div class="instructie-blok">
             <h3>Instructie</h3>
             <p>1. Log in met uw naam en klas.<br>
-               2. De <strong>Zender</strong> kiest een structuurwoord uit de onderstaande tabel.<br>
-               3. De <strong>Ontvanger(s)</strong> formuleren een zin waarin het tekstverband door dit woord duidelijk naar voren komt.<br>
-               4. De Zender beoordeelt de formulering. Hierna wisselen de rollen automatisch.</p>
-            <p><em>Voorbeeld:</em> <strong>Hoewel</strong> het hard regende, ging de surveillance te voet gewoon door.</p>
+               2. De <strong>Zender</strong> kiest een structuurwoord.<br>
+               3. De <strong>Ontvanger(s)</strong> formuleren een zin.<br>
+               4. De Zender beoordeelt de formulering. Hierna wisselen de rollen binnen de klas.</p>
         </div>
         <details>
             <summary style="cursor:pointer; color: var(--accent-blauw); font-weight: bold;">Toon Referentiekader Verbanden</summary>
@@ -59,7 +58,7 @@
     </div>
 
     <div id="waiting-section" class="sectie-card hidden">
-        <div class="status-melding">ZOEKEN NAAR PARTNER(S) IN KLAS <span id="display-class"></span>...</div>
+        <div class="status-melding">VERBINDEN MET KLAS <span id="display-class"></span>...</div>
     </div>
 
     <div id="game-section" class="sectie-card hidden">
@@ -69,7 +68,7 @@
         <div id="sender-ui" class="hidden">
             <p>Voer een structuurwoord in:</p>
             <input type="text" id="chosen-word" placeholder="Typ woord...">
-            <button onclick="sendWord()">Versturen</button>
+            <button onclick="sendWord()">Versturen naar de klas</button>
         </div>
 
         <div id="receiver-ui" class="hidden">
@@ -80,19 +79,19 @@
         </div>
 
         <div id="feedback-ui" class="hidden">
-            <p>Beoordeel de inzendingen:</p>
+            <p>Beoordeel de inzendingen van de klas:</p>
             <div id="sentences-to-review"></div>
         </div>
     </div>
 
     <div style="text-align: center; margin-top: 50px;">
-        <button onclick="resetAllData()" style="background: #607D8B; width: auto; font-size: 11px; padding: 5px 15px; opacity: 0.6;">Systeem Reset</button>
+        <button onclick="resetAllData()" style="background: #607D8B; width: auto; font-size: 11px; padding: 5px 15px; opacity: 0.6;">Systeem Reset (Leeg alle klassen)</button>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyB12mTMBnuxdC4W4htyFO_C7Dnh3maVKew",
@@ -117,33 +116,24 @@
         document.getElementById('waiting-section').classList.remove('hidden');
         document.getElementById('display-class').innerText = myClass.toUpperCase();
 
-        const roomsRef = ref(db, `rooms`);
-        const snapshot = await get(roomsRef);
-        const rooms = snapshot.val();
-        let foundRoom = null;
+        // Iedereen in dezelfde klas gaat naar dezelfde "Room"
+        myRoomId = `room_${myClass}`;
+        const roomRef = ref(db, `rooms/${myRoomId}`);
+        const snapshot = await get(roomRef);
+        const room = snapshot.val();
 
-        if(rooms) {
-            for (let id in rooms) {
-                let pCount = Object.keys(rooms[id].players || {}).length;
-                if(rooms[id].class === myClass && (rooms[id].status === 'waiting' || (rooms[id].status === 'active' && pCount === 2))) {
-                    foundRoom = id;
-                    break;
-                }
-            }
-        }
-
-        if(foundRoom) {
-            myRoomId = foundRoom;
+        if(room) {
+            // Voeg jezelf toe aan de bestaande klas-sessie
             await update(ref(db, `rooms/${myRoomId}/players`), { [myName]: true });
-            await update(ref(db, `rooms/${myRoomId}`), { status: 'active' });
         } else {
-            const newRoomRef = push(ref(db, `rooms`));
-            myRoomId = newRoomRef.key;
-            await set(ref(db, `rooms/${myRoomId}`), {
+            // Eerste student van deze klas maakt de sessie aan
+            await set(roomRef, {
                 players: { [myName]: true },
-                status: 'waiting',
+                status: 'active',
                 class: myClass,
-                turn: myName
+                turn: myName,
+                word: null,
+                sentences: null
             });
         }
         listenToRoom();
@@ -154,13 +144,12 @@
             const room = snapshot.val();
             if(!room) { location.reload(); return; }
             
-            if(room.status === 'active') {
-                document.getElementById('waiting-section').classList.add('hidden');
-                document.getElementById('game-section').classList.remove('hidden');
-                const players = Object.keys(room.players);
-                document.getElementById('players-list').innerText = "Groep: " + players.join(", ");
-                updateUI(room, players);
-            }
+            document.getElementById('waiting-section').classList.add('hidden');
+            document.getElementById('game-section').classList.remove('hidden');
+            
+            const players = Object.keys(room.players || {});
+            document.getElementById('players-list').innerText = "Klasgenoten online: " + players.join(", ");
+            updateUI(room, players);
         });
     }
 
@@ -169,22 +158,30 @@
         const rUI = document.getElementById('receiver-ui');
         const fUI = document.getElementById('feedback-ui');
         const roleInd = document.getElementById('role-indicator');
-        sUI.classList.add('hidden'); rUI.classList.add('hidden'); fUI.classList.add('hidden');
+        
+        sUI.classList.add('hidden'); 
+        rUI.classList.add('hidden'); 
+        fUI.classList.add('hidden');
 
         if(room.turn === myName) {
-            roleInd.innerText = "U BENT DE ZENDER";
-            if(!room.word) sUI.classList.remove('hidden');
-            else if(room.sentences) {
+            roleInd.innerText = "U BENT DE ZENDER (KLAS: " + myClass.toUpperCase() + ")";
+            if(!room.word) {
+                sUI.classList.remove('hidden');
+            } else if(room.sentences) {
                 fUI.classList.remove('hidden');
                 renderReview(room);
-            } else roleInd.innerText = "WACHTEN OP INVOER PARTNER(S)...";
+            } else {
+                roleInd.innerText = "WACHTEN OP INVOER VAN DE KLASGENOTEN...";
+            }
         } else {
-            roleInd.innerText = "U BENT ONTVANGER";
+            roleInd.innerText = "U BENT ONTVANGER - ZENDER IS: " + room.turn.toUpperCase();
             if(room.word && (!room.sentences || !room.sentences[myName])) {
                 rUI.classList.remove('hidden');
                 document.getElementById('display-word').innerText = room.word;
+            } else if (room.word && room.sentences && room.sentences[myName]) {
+                roleInd.innerText = "ZIN INGEDIEND. WACHTEN OP BEOORDELING VAN " + room.turn;
             } else {
-                roleInd.innerText = room.lastResult ? "RESULTAAT: " + room.lastResult : "WACHTEN OP PARTNER...";
+                roleInd.innerText = room.lastResult ? "VORIGE RONDE WAS: " + room.lastResult : "WACHTEN OP STRUCTUURWOORD VAN " + room.turn;
             }
         }
     }
@@ -196,8 +193,8 @@
             const row = document.createElement('div');
             row.className = "zin-review";
             row.innerHTML = `<p><strong>${user}:</strong> ${room.sentences[user]}</p>
-                             <button onclick="finishRound('CORRECT')">CORRECT</button>
-                             <button onclick="finishRound('ONJUIST')" style="background:var(--fout); margin-top:5px;">ONJUIST</button>`;
+                             <button onclick="finishRound('CORRECT')">GOEDKEUREN</button>
+                             <button onclick="finishRound('ONJUIST')" style="background:var(--fout); margin-top:5px;">AFKEUREN</button>`;
             div.appendChild(row);
         }
     }
@@ -217,16 +214,27 @@
         const snap = await get(roomRef);
         const room = snap.val();
         const players = Object.keys(room.players);
+        
+        // Bepaal wie de volgende Zender wordt in de klas-lijst
         let nextIndex = (players.indexOf(room.turn) + 1) % players.length;
         
         await update(roomRef, {
-            word: null, sentences: null, lastResult: res, turn: players[nextIndex]
+            word: null, 
+            sentences: null, 
+            lastResult: res, 
+            turn: players[nextIndex]
         });
+        
         document.getElementById('chosen-word').value = "";
         document.getElementById('made-sentence').value = "";
     };
 
-    window.resetAllData = () => { if(confirm("Systeem resetten?")) { set(ref(db, 'rooms'), null); location.reload(); }};
+    window.resetAllData = () => { 
+        if(confirm("Systeem resetten? Alle lopende klassen worden gestopt.")) { 
+            set(ref(db, 'rooms'), null); 
+            location.reload(); 
+        }
+    };
 </script>
 </body>
 </html>
